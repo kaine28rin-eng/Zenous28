@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Practice Reader</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    background: radial-gradient(circle at top, #1f2933 0, #020617 45%, #000 100%);
+    font-family: "Inter", sans-serif;
+    color: #e5e7eb;
+    padding: 32px 16px 60px;
+  }
+  .topbar {
+    max-width: 900px;
+    margin: 0 auto 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+  }
+  .topbar h1 {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #94a3b8;
+  }
+  .mode-toggle {
+    display: flex;
+    background: rgba(15,23,42,0.9);
+    border: 1px solid rgba(148,163,184,0.25);
+    border-radius: 50px;
+    padding: 4px;
+    gap: 4px;
+  }
+  .mode-btn {
+    padding: 9px 22px;
+    border-radius: 50px;
+    border: none;
+    font-family: "Inter", sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition: all 0.25s;
+    background: transparent;
+    color: #64748b;
+  }
+  .mode-btn.active {
+    background: #3b82f6;
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(59,130,246,0.4);
+  }
+  .mode-hint {
+    font-size: 12px;
+    color: #475569;
+    letter-spacing: 0.05em;
+  }
+  .cards-wrapper {
+    max-width: 900px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .card {
+    background: linear-gradient(135deg, rgba(15,23,42,0.96), rgba(15,23,42,0.98));
+    border-radius: 20px;
+    border: 1px solid rgba(148,163,184,0.25);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    overflow: hidden;
+  }
+  .card-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 10px 20px;
+    background: rgba(255,255,255,0.03);
+    border-bottom: 1px solid rgba(148,163,184,0.1);
+    color: #475569;
+  }
+  .panels {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .panel {
+    padding: 28px 26px 32px;
+    position: relative;
+    transition: all 0.3s;
+  }
+  .panel-en {
+    border-right: 1px solid rgba(148,163,184,0.15);
+  }
+  .lang-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+  .lang-tag.en {
+    background: rgba(59,130,246,0.12);
+    color: #60a5fa;
+    border: 1px solid rgba(59,130,246,0.2);
+  }
+  .lang-tag.ar {
+    background: rgba(168,85,247,0.12);
+    color: #c084fc;
+    border: 1px solid rgba(168,85,247,0.2);
+    float: right;
+    margin-bottom: 16px;
+  }
+  .panel h2.en {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: #e2e8f0;
+    margin-bottom: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    clear: both;
+  }
+  .panel p.en {
+    font-size: 15.5px;
+    line-height: 1.85;
+    color: #cbd5f5;
+    margin-bottom: 9px;
+  }
+  .panel .d-en {
+    font-size: 15px;
+    line-height: 1.85;
+    color: #94a3b8;
+    font-style: italic;
+    margin: 3px 0 3px 18px;
+  }
+  .panel h2.ar {
+    font-family: "Amiri", serif;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.6;
+    color: #e2e8f0;
+    margin-bottom: 14px;
+    text-align: right;
+    clear: both;
+  }
+  .panel p.ar {
+    font-family: "Amiri", serif;
+    font-size: 18px;
+    line-height: 2.1;
+    color: #dbeafe;
+    text-align: right;
+    margin-bottom: 6px;
+  }
+  .panel .d-ar {
+    font-family: "Amiri", serif;
+    font-size: 17px;
+    line-height: 2;
+    color: #a5b4fc;
+    text-align: right;
+    margin: 2px 0;
+  }
+  .panel.hidden-panel .panel-content {
+    filter: blur(6px);
+    user-select: none;
+    pointer-events: none;
+    opacity: 0.35;
+  }
+  .reveal-btn {
+    display: none;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(59,130,246,0.15);
+    border: 1px solid rgba(59,130,246,0.4);
+    color: #60a5fa;
+    font-family: "Inter", sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    padding: 10px 22px;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+    z-index: 10;
+  }
+  .reveal-btn:hover {
+    background: rgba(59,130,246,0.3);
+    box-shadow: 0 0 20px rgba(59,130,246,0.3);
+  }
+  .panel.hidden-panel .reveal-btn {
+    display: block;
+  }
+  @media (max-width: 620px) {
+    .panels { grid-template-columns: 1fr; }
+    .panel-en { border-right: none; border-bottom: 1px solid rgba(148,163,184,0.15); }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>Practice Reader</h1>
+  <div class="mode-toggle">
+    <button class="mode-btn active" onclick="setMode('both')">Show Both</button>
+    <button class="mode-btn" onclick="setMode('en')">English Only</button>
+    <button class="mode-btn" onclick="setMode('ar')">Arabic Only</button>
+    <button class="mode-btn" onclick="setMode('practice')">Practice Mode</button>
+  </div>
+  <div class="mode-hint" id="hint">Showing both languages — pick a mode above</div>
+</div>
+
+<div class="cards-wrapper">
+
+  <!-- CARD 1 -->
+  <div class="card">
+    <div class="card-label">Text 1 &nbsp;·&nbsp; Literary Fable</div>
+    <div class="panels">
+      <div class="panel panel-en" id="c1-en">
+        <span class="lang-tag en">EN</span>
+        <div class="panel-content">
+          <h2 class="en">Schadenfreude</h2>
+          <p class="en">The lion suffered greatly upon learning of the forest council's decision to relieve him of his duties. He was on the verge of tears. He said, in secret:</p>
+          <p class="d-en">— "Nothing diminishes a man like the schadenfreude of his enemies."</p>
+          <p class="en">His enemies said:</p>
+          <p class="d-en">— He will surely perish.</p>
+          <p class="en">Meanwhile, those who had once been his companions — who stood by him when he was in power, and now sided with others since his fall — said:</p>
+          <p class="d-en">— Every matter has its appointed time.</p>
+          <p class="d-en">— The world offers no security.</p>
+          <p class="d-en">— "Madaymesh." (It never lasts.)</p>
+          <p class="en">In his den, the lion wept in silence. That night his she-lion withheld herself from him, and his cubs said of him:</p>
+          <p class="d-en">— He was a righteous father to us.</p>
+          <p class="en">The animals of the forest remained in disbelief. The donkey alone swelled with contentment. He lay on his back, rolled in the dirt, and dreamed:</p>
+          <p class="d-en">— If only the forest council would elect me in place of the lion.</p>
+        </div>
+        <button class="reveal-btn" onclick="reveal('c1-en')">👁 Reveal English</button>
+      </div>
+      <div class="panel panel-ar" id="c1-ar" dir="rtl" lang="ar">
+        <span class="lang-tag ar">AR</span>
+        <div class="panel-content">
+          <h2 class="ar">شماتة</h2>
+          <p class="ar">تألم الأسد كثيراً لما بلغه قرار مجلس الغابة بإعفائه من مهامه. كاد يبكي. قال سراً:</p>
+          <p class="d-ar">- كل شيء يهون غير شماتة الأعداء.</p>
+          <p class="ar">أما أعداؤه فقالوا:</p>
+          <p class="d-ar">- سينتحر لا محالة.</p>
+          <p class="ar">بينما الذين كانوا معه لأنه كان راكباً وصاروا مع غيره لأنه نزل، فقالوا:</p>
+          <p class="d-ar">- لكل أجل كتاب.</p>
+          <p class="d-ar">- ليس للدنيا أمان.</p>
+          <p class="d-ar">- "مادايمش".</p>
+          <p class="ar">في عرينه بكى الأسد خفية ولم يبن. واللبؤة تمنعت عنه ليلتها ولأشبال قالوا:</p>
+          <p class="d-ar">- كان أبونا رجلاً صالحاً.</p>
+          <p class="ar">ظلت الحيوانات في الغابة غير مصدقة ما حدث، وحده الحمار ضاق صدره بسعادته. استلقى على ظهره وفي التراب تمرغ وحلم:</p>
+          <p class="d-ar">- لو ينتخبني مجلس الغابة بدلاً عن الأسد.</p>
+        </div>
+        <button class="reveal-btn" onclick="reveal('c1-ar')">👁 Reveal Arabic</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CARD 2 -->
+  <div class="card">
+    <div class="card-label">Text 2 &nbsp;·&nbsp; Political Philosophy</div>
+    <div class="panels">
+      <div class="panel panel-en" id="c2-en">
+        <span class="lang-tag en">EN</span>
+        <div class="panel-content">
+          <h2 class="en">What Arendt Wanted Us to Understand About Human Rights</h2>
+          <p class="en">"When someone's civil rights are denied, there are no means for her to demand her 'human rights' to be enforced. The bottom line is, according to Arendt, that human rights are necessarily linked to civil rights; one cannot enforce the first without enforcing the latter.</p>
+          <p class="en">This creates the paradox that has plagued the human rights discourse to this day; to have the right to have rights you have to be a citizen. If you lose your civil rights, you will become, as Arendt would say, 'merely a human' and that is when you are at your most vulnerable.</p>
+          <p class="en">The so-called self-evidence of having rights by virtue of being human vanishes. In short, in the absence of political support, rights are but words on a paper. And they remain as such until they are made substantial by political action."</p>
+        </div>
+        <button class="reveal-btn" onclick="reveal('c2-en')">👁 Reveal English</button>
+      </div>
+      <div class="panel panel-ar" id="c2-ar" dir="rtl" lang="ar">
+        <span class="lang-tag ar">AR</span>
+        <div class="panel-content">
+          <h2 class="ar">ما الذي أرادت أرندت أن نُدركه بشأن حقوق الإنسان؟</h2>
+          <p class="ar">«حين تُنتهك الحقوقُ المدنيةُ لفردٍ ما، لا تعود هناك وسيلةٌ تمكّنه من المطالبة بما يُسمّى "حقوقه الإنسانية" أو السعي إلى إنفاذها.</p>
+          <p class="ar">وخلاصةُ القول، وفقًا لأرندت، هي أن حقوق الإنسان ترتبط ارتباطًا بنيويًا بالحقوق المدنية؛ إذ يستحيل إنفاذُ الأولى من دون ترسيخ الثانية. وينتج عن ذلك المفارقةُ التي وسمت خطابَ حقوق الإنسان حتى يومنا هذا: لكي يكون للمرء حقٌّ في أن تكون له حقوق، لا بدّ أن يكون مواطنًا.</p>
+          <p class="ar">فإذا جُرّد من حقوقه المدنية، يغدو—على حدّ تعبير أرندت—"إنسانًا محضًا"، أي في أقصى حالات الهشاشة والانكشاف. وعندئذٍ تتلاشى تلك البديهيةُ المزعومةُ القائلةُ بأن الإنسان يمتلك حقوقًا بحكم كونه إنسانًا. وخلاصةُ الأمر، في غياب الإسناد السياسي، لا تعدو الحقوقُ أن تكون كلماتٍ مدوّنةً على ورق.»</p>
+        </div>
+        <button class="reveal-btn" onclick="reveal('c2-ar')">👁 Reveal Arabic</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CARD 3 -->
+  <div class="card">
+    <div class="card-label">Text 3 &nbsp;·&nbsp; Reflective Prose</div>
+    <div class="panels">
+      <div class="panel panel-en" id="c3-en">
+        <span class="lang-tag en">EN</span>
+        <div class="panel-content">
+          <h2 class="en">In a Week</h2>
+          <p class="en">When I first began to decode letters, my father bought me a book called "How to Learn Prayer in a Week." I read the book. A week passed — and I did not learn to pray.</p>
+          <p class="en">When I joined school and fell in love with languages, I gathered a few dirhams and bought a book called "How to Master Five Languages in a Week." A week passed — and I did not master the languages.</p>
+          <p class="en">I held myself back. I abandoned play. I distanced myself from my friends and clung to the book. The week passed and I had not mastered the languages. So I returned to play — until they expelled me.</p>
+          <p class="en">When they expelled me, I was not too upset. I gathered more dirhams and bought a book called "How to Become a Millionaire in a Week." I memorized the book. The week passed — and I did not become a millionaire.</p>
+          <p class="en">One question has always haunted me:</p>
+          <p class="d-en">— "What do they mean by 'a week'? Do they have their week and we have ours?"</p>
+          <p class="en">I asked my friend:</p>
+          <p class="d-en">— Is there not a book called "How to Commit Suicide in a Week"?</p>
+          <p class="en">He laughed and said:</p>
+        </div>
+        <button class="reveal-btn" onclick="reveal('c3-en')">👁 Reveal English</button>
+      </div>
+      <div class="panel panel-ar" id="c3-ar" dir="rtl" lang="ar">
+        <span class="lang-tag ar">AR</span>
+        <div class="panel-content">
+          <h2 class="ar">في أسبوع</h2>
+          <p class="ar">عندما بدأت أفك الحروف، اشترى لي أبي كتاباً اسمه "كيف تتعلم الصلاة في أسبوع؟". قرأت الكتاب. مر الأسبوع.. ولم أتعلم الصلاة.</p>
+          <p class="ar">وحين التحقت بالمدرسة عشقت اللغات. جمعت بضعة دراهم واشتريت كتاباً اسمه "كيف تتحكم في خمسة لغات في أسبوع". مر الأسبوع ولم أتحكم في اللغات.</p>
+          <p class="ar">تحكمت في نفسي. هجرت اللعب. كبرت على أصدقائي والتصقت بالكتاب. مر الأسبوع ولم أتحكم في اللغات. وعدت إلى اللعب إلى أن فصلوني.</p>
+          <p class="ar">ولما فصلوني لم أغضب كثيراً. جمعت دراهم أخرى واشتريت كتاباً اسمه "كيف تصبح مليونيرا في أسبوع". حفظت الكتاب. مر الأسبوع ولم أصبح مليونيرا.</p>
+          <p class="ar">سؤال واحد ظل يخنقني:</p>
+          <p class="d-ar">- "ماذا يقصدون بالأسبوع؟ هل لهم أسبوعهم ولنا أسبوعنا؟"</p>
+          <p class="ar">سألت صديقي:</p>
+          <p class="d-ar">- ألا يوجد كتاب اسمه "كيف تنتحر في أسبوع".</p>
+          <p class="ar">ضحك وقال:</p>
+        </div>
+        <button class="reveal-btn" onclick="reveal('c3-ar')">👁 Reveal Arabic</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CARD 4 -->
+  <div class="card">
+    <div class="card-label">Text 4 &nbsp;·&nbsp; Folk Story</div>
+    <div class="panels">
+      <div class="panel panel-en" id="c4-en">
+        <span class="lang-tag en">EN</span>
+        <div class="panel-content">
+          <h2 class="en">The Thief Who Stole</h2>
+          <p class="en">A thief stole two donkeys and took one of them to sell at the market. On the road, a man carrying a tray of fish came upon him and said:</p>
+          <p class="d-en">— Is this donkey for sale?</p>
+          <p class="en">The thief answered: Yes.</p>
+          <p class="en">The man said:</p>
+          <p class="d-en">— Hold the rope so I may try it out.</p>
+          <p class="en">He mounted the donkey. When he had put enough distance between himself and the thief, he slipped into one of the alleyways and disappeared — taking the donkey with him. The thief realized he had been tricked. He returned to the man's fish tray and went back to its owner. The owner asked him:</p>
+          <p class="d-en">— Did you sell the donkey?</p>
+          <p class="en">He said: Yes. The owner asked: For how much?</p>
+          <p class="en">He said:</p>
+          <p class="d-en">— For its original price — and this tray is the profit.</p>
+        </div>
+        <button class="reveal-btn" onclick="reveal('c4-en')">👁 Reveal English</button>
+      </div>
+      <div class="panel panel-ar" id="c4-ar" dir="rtl" lang="ar">
+        <span class="lang-tag ar">AR</span>
+        <div class="panel-content">
+          <h2 class="ar">السارق الذي سرق</h2>
+          <p class="ar">سرق لصان حماراً، وأخذه أحدهما ليبيعه في السوق، وفي الطريق لقيه رجل يحمل طبقاً فيه سمك، فقال له:</p>
+          <p class="d-ar">- أهذا الحمار للبيع؟</p>
+          <p class="ar">فأجابه اللص: نعم.</p>
+          <p class="ar">فقال الرجل:</p>
+          <p class="d-ar">- أمسك الطرق حتى أُجرِّبَه.</p>
+          <p class="ar">وركب الحمار، وعندما ابتعد عن اللص دخل أحد الأزقة واختفى، وهرب بالحمار، عرف اللص أنه خُدع فعاد إلى صاحبه بطبق السمك، فسأله صاحبه:</p>
+          <p class="d-ar">- هل بعت الحمار؟</p>
+          <p class="ar">قال: نعم. فسأله: بكم؟</p>
+          <p class="ar">قال:</p>
+          <p class="d-ar">- برأس ماله، وهذا الطبق ربح.</p>
+        </div>
+        <button class="reveal-btn" onclick="reveal('c4-ar')">👁 Reveal Arabic</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  let currentMode = 'both';
+  const hints = {
+    both:     'Showing both languages — pick a mode above',
+    en:       'English only — Arabic is hidden. Click "Reveal Arabic" to peek',
+    ar:       'Arabic only — English is hidden. Click "Reveal English" to peek',
+    practice: 'Practice mode — both hidden. Reveal one side at a time to check yourself'
+  };
+  const panels = {
+    en: ['c1-en','c2-en','c3-en','c4-en'],
+    ar: ['c1-ar','c2-ar','c3-ar','c4-ar'],
+  };
+  function setMode(mode) {
+    currentMode = mode;
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+    document.getElementById('hint').textContent = hints[mode];
+    [...panels.en, ...panels.ar].forEach(id => {
+      document.getElementById(id).classList.remove('hidden-panel');
+    });
+    if (mode === 'en') {
+      panels.ar.forEach(id => document.getElementById(id).classList.add('hidden-panel'));
+    } else if (mode === 'ar') {
+      panels.en.forEach(id => document.getElementById(id).classList.add('hidden-panel'));
+    } else if (mode === 'practice') {
+      [...panels.en, ...panels.ar].forEach(id => {
+        document.getElementById(id).classList.add('hidden-panel');
+      });
+    }
+  }
+  function reveal(id) {
+    document.getElementById(id).classList.remove('hidden-panel');
+  }
+</script>
+
+</body>
+</html>
